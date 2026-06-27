@@ -1,0 +1,69 @@
+:root,
+[data-datapad-theme="kotor2"] {
+  color: var(--text-primary);
+  background: var(--color-bg-app);
+  font-family:
+    Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+    sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+
+  --color-bg-app: #05090b;
+  --color-bg-frame: rgba(7, 16, 19, 0.92);
+  --color-bg-panel: rgba(9, 26, 30, 0.78);
+  --color-bg-panel-strong: rgba(5, 10, 12, 0.9);
+  --color-bg-panel-active: rgba(18, 42, 47, 0.82);
+  --color-bg-panel-subtle: rgba(9, 18, 20, 0.64);
+  --color-bg-status: rgba(13, 50, 55, 0.78);
+  --color-bg-action: #9ee0d8;
+  --color-bg-action-hover: #bdf7ef;
+
+  --text-primary: #d7f6f1;
+  --text-strong: #f0fffc;
+  --text-muted: #a7c4c0;
+  --text-accent: #8bcfc7;
+  --text-cyan: #4bc5dc;
+  --text-amber: #e99b42;
+  --text-action: #041113;
+  --text-status: #bdf7ef;
+
+  --border-frame: 1px solid rgba(108, 181, 173, 0.5);
+  --border-panel: 1px solid rgba(108, 181, 173, 0.32);
+  --border-panel-muted: 1px solid rgba(167, 216, 220, 0.16);
+  --border-panel-active: 1px solid rgba(75, 197, 220, 0.58);
+  --border-divider: 1px solid rgba(108, 181, 173, 0.3);
+  --border-divider-subtle: 1px solid rgba(108, 181, 173, 0.24);
+  --border-status: 1px solid rgba(133, 211, 201, 0.44);
+  --border-action: 1px solid rgba(189, 247, 239, 0.7);
+
+  --shadow-frame:
+    inset 0 0 0 1px rgba(214, 246, 241, 0.06),
+    0 24px 80px rgba(0, 0, 0, 0.46);
+
+  --surface-app-background:
+    linear-gradient(135deg, rgba(28, 71, 78, 0.32), transparent 46%),
+    radial-gradient(circle at 80% 0%, rgba(96, 145, 139, 0.22), transparent 32%),
+    var(--color-bg-app);
+  --surface-datapad-frame:
+    url("../assets/kotor2-datapad-background.svg") center / 100% 100% no-repeat;
+  --surface-content-glass:
+    linear-gradient(180deg, rgba(15, 31, 34, 0.82), rgba(5, 10, 12, 0.86));
+
+  --space-1: 6px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 18px;
+  --space-5: 24px;
+  --space-6: 28px;
+  --space-7: 48px;
+  --space-8: 64px;
+
+  --font-size-eyebrow: 0.78rem;
+  --font-size-label: 0.8rem;
+  --font-size-badge: 0.82rem;
+  --font-size-heading-panel: 1.5rem;
+  --font-size-heading-app: clamp(2rem, 4vw, 4.6rem);
+
+  --line-height-copy: 1.6;
+  --letter-spacing-label: 0;
+}

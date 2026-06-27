@@ -1,0 +1,89 @@
+.app-shell {
+  display: grid;
+  place-items: center;
+  min-width: 100%;
+  min-height: 100%;
+  padding: var(--space-5);
+  background: var(--surface-app-background);
+}
+
+.datapad-frame {
+  display: grid;
+  grid-template-rows: auto auto minmax(0, 1fr);
+  gap: clamp(12px, 1.25vw, 24px);
+  width: min(calc(100vw - 48px), calc((100vh - 48px) * 16 / 9));
+  aspect-ratio: 16 / 9;
+  height: auto;
+  padding: 8.8% 9.2% 9.6%;
+  border: 0;
+  background: var(--surface-datapad-frame);
+  box-shadow: none;
+}
+
+.datapad-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-bottom: var(--space-5);
+  border-bottom: var(--border-divider);
+}
+
+.character-tabs {
+  display: grid;
+  grid-auto-columns: minmax(180px, 240px);
+  grid-auto-flow: column;
+  gap: var(--space-3);
+  overflow: hidden;
+}
+
+.workspace-grid {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: var(--space-5);
+  min-height: 0;
+}
+
+.left-rail {
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  min-height: 0;
+  padding: var(--space-3);
+  border: var(--border-panel-muted);
+  background: var(--surface-content-glass);
+}
+
+.content-panel {
+  display: grid;
+  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
+  gap: var(--space-5);
+  min-width: 0;
+  min-height: 0;
+  padding: var(--space-5);
+  border: var(--border-panel);
+  background: var(--surface-content-glass);
+  overflow: hidden;
+  backdrop-filter: blur(3px);
+}
+
+.content-panel-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-5);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-divider-subtle);
+}
+
+.readout-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(120px, 1fr));
+  gap: var(--space-3);
+}
+
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(80px, 1fr));
+  gap: var(--space-3);
+}

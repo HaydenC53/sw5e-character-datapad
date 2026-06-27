@@ -1,0 +1,152 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080" role="img" aria-label="KOTOR-era inspired sci-fi datapad application background">
+  <defs>
+    <linearGradient id="base" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#071113"/>
+      <stop offset="0.38" stop-color="#0d1a1d"/>
+      <stop offset="0.72" stop-color="#111719"/>
+      <stop offset="1" stop-color="#040708"/>
+    </linearGradient>
+
+    <radialGradient id="centerGlow" cx="50%" cy="48%" r="70%">
+      <stop offset="0" stop-color="#315e66" stop-opacity="0.32"/>
+      <stop offset="0.38" stop-color="#1d3438" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="amberGlow" cx="14%" cy="18%" r="35%">
+      <stop offset="0" stop-color="#f2a64a" stop-opacity="0.28"/>
+      <stop offset="0.28" stop-color="#b76b2c" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <radialGradient id="cyanGlow" cx="86%" cy="78%" r="38%">
+      <stop offset="0" stop-color="#4fb7c8" stop-opacity="0.26"/>
+      <stop offset="0.3" stop-color="#2a6f7d" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0"/>
+    </radialGradient>
+
+    <pattern id="grid" width="64" height="64" patternUnits="userSpaceOnUse">
+      <path d="M64 0H0V64" fill="none" stroke="#87a7aa" stroke-width="1" stroke-opacity="0.055"/>
+      <path d="M32 0V64M0 32H64" fill="none" stroke="#87a7aa" stroke-width="1" stroke-opacity="0.025"/>
+    </pattern>
+
+    <pattern id="scanlines" width="8" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 0H8" stroke="#ffffff" stroke-width="1" stroke-opacity="0.035"/>
+      <path d="M0 4H8" stroke="#000000" stroke-width="1" stroke-opacity="0.09"/>
+    </pattern>
+
+    <filter id="roughen" x="-5%" y="-5%" width="110%" height="110%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="4" seed="37" result="noise"/>
+      <feColorMatrix in="noise" type="saturate" values="0" result="mono"/>
+      <feComponentTransfer in="mono" result="softNoise">
+        <feFuncA type="table" tableValues="0 0.08"/>
+      </feComponentTransfer>
+      <feBlend in="SourceGraphic" in2="softNoise" mode="screen"/>
+    </filter>
+
+    <filter id="softGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="7" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <filter id="thinGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="2.5" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+
+    <linearGradient id="panelStroke" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#9abdc0" stop-opacity="0.36"/>
+      <stop offset="0.5" stop-color="#37565b" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.55"/>
+    </linearGradient>
+
+    <linearGradient id="innerPanel" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#172427" stop-opacity="0.82"/>
+      <stop offset="0.55" stop-color="#0b1517" stop-opacity="0.86"/>
+      <stop offset="1" stop-color="#05090a" stop-opacity="0.92"/>
+    </linearGradient>
+
+    <mask id="frameCut">
+      <rect width="1920" height="1080" fill="white"/>
+      <rect x="126" y="92" width="1668" height="896" rx="34" fill="black"/>
+    </mask>
+  </defs>
+
+  <rect width="1920" height="1080" fill="url(#base)"/>
+  <rect width="1920" height="1080" fill="url(#centerGlow)"/>
+  <rect width="1920" height="1080" fill="url(#amberGlow)"/>
+  <rect width="1920" height="1080" fill="url(#cyanGlow)"/>
+  <rect width="1920" height="1080" fill="url(#grid)"/>
+
+  <!-- Outer industrial casing -->
+  <g filter="url(#roughen)">
+    <path d="M64 48H1856L1890 82V998L1856 1032H64L30 998V82Z" fill="#0a1012" stroke="#263b3f" stroke-width="3"/>
+    <path d="M92 74H1828L1854 100V980L1828 1006H92L66 980V100Z" fill="#0d171a" stroke="url(#panelStroke)" stroke-width="2"/>
+    <rect x="126" y="92" width="1668" height="896" rx="34" fill="url(#innerPanel)" stroke="#6f878a" stroke-opacity="0.18" stroke-width="2"/>
+  </g>
+
+  <!-- Inset shadow around content area -->
+  <rect x="126" y="92" width="1668" height="896" rx="34" fill="none" stroke="#000000" stroke-opacity="0.72" stroke-width="18"/>
+  <rect x="150" y="116" width="1620" height="848" rx="24" fill="none" stroke="#d3faff" stroke-opacity="0.08" stroke-width="1"/>
+
+  <!-- Geometric datapad bevel lines -->
+  <g fill="none" stroke-linecap="square">
+    <path d="M118 156H328L375 109H748" stroke="#a6c8cc" stroke-opacity="0.14" stroke-width="2"/>
+    <path d="M1802 156H1592L1545 109H1172" stroke="#a6c8cc" stroke-opacity="0.14" stroke-width="2"/>
+    <path d="M118 924H328L375 971H748" stroke="#a6c8cc" stroke-opacity="0.11" stroke-width="2"/>
+    <path d="M1802 924H1592L1545 971H1172" stroke="#a6c8cc" stroke-opacity="0.11" stroke-width="2"/>
+    <path d="M106 280H176M106 344H238M106 408H196" stroke="#8ea7aa" stroke-opacity="0.1" stroke-width="3"/>
+    <path d="M1814 672H1744M1814 736H1682M1814 800H1724" stroke="#8ea7aa" stroke-opacity="0.1" stroke-width="3"/>
+  </g>
+
+  <!-- Left amber status stack -->
+  <g filter="url(#softGlow)">
+    <rect x="72" y="196" width="12" height="72" rx="2" fill="#e99b42" opacity="0.85"/>
+    <rect x="72" y="288" width="12" height="48" rx="2" fill="#e99b42" opacity="0.48"/>
+    <rect x="72" y="356" width="12" height="132" rx="2" fill="#e99b42" opacity="0.26"/>
+    <rect x="1836" y="624" width="12" height="166" rx="2" fill="#e99b42" opacity="0.24"/>
+    <rect x="1836" y="812" width="12" height="72" rx="2" fill="#e99b42" opacity="0.5"/>
+  </g>
+
+  <!-- Cyan edge indicators -->
+  <g filter="url(#thinGlow)">
+    <path d="M420 130H655" stroke="#4bc5dc" stroke-width="3" stroke-opacity="0.68"/>
+    <path d="M1265 950H1500" stroke="#4bc5dc" stroke-width="3" stroke-opacity="0.62"/>
+    <path d="M153 532V706" stroke="#4bc5dc" stroke-width="2" stroke-opacity="0.2"/>
+    <path d="M1767 366V540" stroke="#4bc5dc" stroke-width="2" stroke-opacity="0.2"/>
+  </g>
+
+  <!-- Decorative circuitry traces -->
+  <g fill="none" stroke="#6aa1a7" stroke-opacity="0.085" stroke-width="2">
+    <path d="M270 190h130v42h78v-22h160"/>
+    <path d="M272 830h180v-36h96v22h180"/>
+    <path d="M1240 214h178v-42h190"/>
+    <path d="M1198 826h150v38h240"/>
+    <circle cx="478" cy="232" r="6" fill="#6aa1a7" fill-opacity="0.1" stroke="none"/>
+    <circle cx="1348" cy="864" r="6" fill="#6aa1a7" fill-opacity="0.1" stroke="none"/>
+  </g>
+
+  <!-- Central soft content readability shade -->
+  <rect x="250" y="180" width="1420" height="720" rx="22" fill="#000000" opacity="0.22"/>
+  <rect x="284" y="214" width="1352" height="652" rx="18" fill="#0a1214" opacity="0.18" stroke="#cdeff4" stroke-opacity="0.055"/>
+
+  <!-- Vignette and scanlines -->
+  <rect width="1920" height="1080" fill="url(#scanlines)" opacity="0.72"/>
+  <rect width="1920" height="1080" fill="#000000" opacity="0.0"/>
+  <rect width="1920" height="1080" fill="none" stroke="#000000" stroke-opacity="0.55" stroke-width="80"/>
+  <rect width="1920" height="1080" fill="none" stroke="#000000" stroke-opacity="0.4" stroke-width="18"/>
+
+  <!-- Small corner bolts -->
+  <g fill="#8ca1a4" opacity="0.28">
+    <circle cx="112" cy="122" r="5"/><circle cx="1808" cy="122" r="5"/>
+    <circle cx="112" cy="958" r="5"/><circle cx="1808" cy="958" r="5"/>
+    <circle cx="174" cy="180" r="3"/><circle cx="1746" cy="180" r="3"/>
+    <circle cx="174" cy="900" r="3"/><circle cx="1746" cy="900" r="3"/>
+  </g>
+</svg>

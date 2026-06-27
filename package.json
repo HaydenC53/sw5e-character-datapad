@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "sw5e-character-datapad",
   "version": "0.0.1",
   "description": "Character manager for SW5e. Runs locally, and imports from the online character creator!",
@@ -6,36 +6,35 @@
   "license": "UNLICENSED",
   "author": "Hayden Cornelius",
   "type": "module",
-  "main": "dist/main/index.js",
+  "main": "out/main/index.js",
   "scripts": {
-    "dev": "electron-vite dev",
+    "dev": "npm run build && electron-vite dev",
     "build": "tsc --noEmit && electron-vite build",
     "preview": "electron-vite preview",
-    "package": "electron-builder --dir",
-    "dist": "electron-builder",
+    "package": "npm run build && electron-builder --dir",
+    "dist": "npm run build && electron-builder",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"
   },
   "dependencies": {
-    "electron-log": "^5.2.4",
-    "lucide-react": "^0.468.0",
-    "react": "^19.0.0",
-    "react-dom": "^19.0.0",
-    "zustand": "^5.0.2",
-    "zod": "^3.24.1"
+    "electron-log": "^5.4.4",
+    "lucide-react": "^1.21.0",
+    "react": "^19.2.7",
+    "react-dom": "^19.2.7",
+    "zod": "^4.4.3",
+    "zustand": "^5.0.14"
   },
   "devDependencies": {
-    "@types/node": "^22.10.2",
-    "@types/react": "^19.0.2",
-    "@types/react-dom": "^19.0.2",
-    "@vitejs/plugin-react": "^4.3.4",
-    "electron": "^33.2.1",
-    "electron-builder": "^25.1.8",
-    "electron-vite": "^2.3.0",
-    "typescript": "^5.7.2",
-    "vite": "^6.0.7",
-    "vitest": "^2.1.8"
+    "@types/node": "^26.0.1",
+    "@types/react": "^19.2.17",
+    "@types/react-dom": "^19.2.3",
+    "electron": "^42.5.0",
+    "electron-builder": "^26.15.3",
+    "typescript": "^6.0.3",
+    "@vitejs/plugin-react": "^5.x",
+    "electron-vite": "^5.x",
+    "vite": "^7.x"
   },
   "build": {
     "appId": "com.sw5e.character-datapad",
@@ -44,11 +43,16 @@
       "output": "release"
     },
     "files": [
-      "dist/**/*",
+      "out/**/*",
       "package.json"
     ],
     "win": {
       "target": "nsis"
     }
+  },
+  "allowScripts": {
+    "electron-winstaller@5.4.0": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.1": true
   }
 }
