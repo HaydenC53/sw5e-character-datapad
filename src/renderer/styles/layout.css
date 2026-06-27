@@ -3,87 +3,120 @@
   place-items: center;
   min-width: 100%;
   min-height: 100%;
-  padding: var(--space-5);
+  padding: 6px;
   background: var(--surface-app-background);
 }
 
 .datapad-frame {
-  display: grid;
-  grid-template-rows: auto auto minmax(0, 1fr);
-  gap: clamp(12px, 1.25vw, 24px);
-  width: min(calc(100vw - 48px), calc((100vh - 48px) * 16 / 9));
+  position: relative;
+  width: min(calc(100vw - 12px), calc((100vh - 12px) * 16 / 9));
   aspect-ratio: 16 / 9;
-  height: auto;
-  padding: 8.8% 9.2% 9.6%;
-  border: 0;
-  background: var(--surface-datapad-frame);
-  box-shadow: none;
+  padding: 4.1% 5.2% 4.2%;
+  background: var(--surface-brass-frame);
+  box-shadow:
+    inset 0 0 0 3px rgba(255, 237, 161, 0.22),
+    inset 0 0 0 14px rgba(0, 0, 0, 0.22),
+    0 22px 90px rgba(0, 0, 0, 0.62);
+  overflow: hidden;
 }
 
-.datapad-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
+.datapad-frame::before,
+.datapad-frame::after {
+  position: absolute;
+  left: 13%;
+  right: 13%;
+  height: 3.3%;
+  content: "";
+  background: var(--surface-brass-rib);
+  border: 2px solid rgba(0, 0, 0, 0.38);
+  opacity: 0.9;
+}
+
+.datapad-frame::before {
+  top: 0.8%;
+}
+
+.datapad-frame::after {
+  bottom: 0.8%;
+}
+
+.datapad-screen {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: clamp(58px, 9.4%, 86px) clamp(34px, 4.6%, 44px) minmax(0, 1fr) clamp(58px, 8.8%, 82px);
+  width: 100%;
+  height: 100%;
+  border: var(--border-screen);
+  background: var(--surface-screen);
+  box-shadow: var(--shadow-screen);
+  overflow: hidden;
+}
+
+.datapad-screen::before {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  background:
+    linear-gradient(transparent 0 96%, rgba(66, 232, 200, 0.07) 96% 100%),
+    radial-gradient(circle at 42% 54%, rgba(44, 121, 98, 0.12), transparent 42%);
+  background-size: 100% 6px, auto;
+  pointer-events: none;
+}
+
+.datapad-topbar {
+  display: grid;
+  grid-template-columns: minmax(220px, 42%) minmax(0, 1fr);
   gap: var(--space-5);
-  padding-bottom: var(--space-5);
+  align-items: center;
+  padding: var(--space-2) 4.2%;
   border-bottom: var(--border-divider);
 }
 
-.character-tabs {
+.view-icon-tabs {
   display: grid;
-  grid-auto-columns: minmax(180px, 240px);
-  grid-auto-flow: column;
-  gap: var(--space-3);
+  grid-template-columns: repeat(6, minmax(46px, 1fr));
+  gap: clamp(8px, 1.1vw, 22px);
+  align-items: center;
+  justify-self: end;
+  width: min(100%, 600px);
+  height: 100%;
+}
+
+.subtab-strip {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border-bottom: var(--border-divider);
+}
+
+.screen-content {
+  min-height: 0;
+  padding: var(--space-2) 4%;
   overflow: hidden;
 }
 
-.workspace-grid {
+.overview-grid {
   display: grid;
-  grid-template-columns: 220px minmax(0, 1fr);
-  gap: var(--space-5);
+  grid-template-columns: minmax(0, 1.08fr) minmax(360px, 0.92fr);
+  gap: var(--space-4);
+  height: 100%;
   min-height: 0;
 }
 
-.left-rail {
+.split-panel-grid {
   display: grid;
-  align-content: start;
-  gap: var(--space-3);
+  grid-template-columns: minmax(360px, 1fr) minmax(360px, 0.98fr);
+  gap: var(--space-4);
+  height: 100%;
   min-height: 0;
-  padding: var(--space-3);
-  border: var(--border-panel-muted);
-  background: var(--surface-content-glass);
 }
 
-.content-panel {
+.datapad-footer {
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr) auto;
-  gap: var(--space-5);
-  min-width: 0;
-  min-height: 0;
-  padding: var(--space-5);
-  border: var(--border-panel);
-  background: var(--surface-content-glass);
-  overflow: hidden;
-  backdrop-filter: blur(3px);
-}
-
-.content-panel-header {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: var(--space-5);
-  padding-bottom: var(--space-4);
-  border-bottom: var(--border-divider-subtle);
-}
-
-.readout-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(120px, 1fr));
-  gap: var(--space-3);
-}
-
-.stat-strip {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(80px, 1fr));
-  gap: var(--space-3);
+  grid-template-columns: minmax(180px, 0.25fr) minmax(0, 1fr) minmax(260px, 0.34fr);
+  gap: var(--space-4);
+  align-items: stretch;
+  padding: var(--space-2) 4.2%;
+  border-top: var(--border-divider);
 }

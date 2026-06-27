@@ -1,71 +1,35 @@
 import { useState } from "react";
+import { BookOpen, FolderOpen } from "lucide-react";
 import {
-  BookOpen,
-  Crosshair,
-  FileJson,
-  FolderOpen,
-  Package,
-  Sparkles,
-  Star,
-  User,
-  type LucideIcon,
-} from "lucide-react";
+  characterTabs,
+  navViews,
+  overviewDetailRows,
+  overviewRows,
+  overviewSaveColumns,
+  overviewSaveRows,
+  overviewStatColumns,
+  overviewSkillColumns,
+  overviewSkillRows,
+  splitViewDetails,
+  splitViewItems,
+  subTabs,
+  type CharacterTab,
+  type NavView,
+  type OverviewSubTabId,
+  type SplitViewId,
+  type ViewId,
+} from "./data/placeholder";
 
-type CharacterTab = {
-  id: string;
-  name: string;
-  meta: string;
-  marker: string;
+const getActiveCharacter = (activeCharacterId: string): CharacterTab => {
+  return characterTabs.find((character) => character.id === activeCharacterId) ?? characterTabs[0];
 };
 
-type ViewId = "overview" | "combat" | "inventory" | "powers" | "features" | "importExport";
-
-type NavView = {
-  id: ViewId;
-  label: string;
-  icon: LucideIcon;
+const getActiveView = (activeViewId: ViewId): NavView => {
+  return navViews.find((view) => view.id === activeViewId) ?? navViews[0];
 };
 
-const characterTabs: CharacterTab[] = [
-  { id: "sav", name: "Sav", meta: "Sentinel 3", marker: "S3" },
-  { id: "vera", name: "Vera Koss", meta: "Scholar 2", marker: "K2" },
-  { id: "orrin", name: "Orrin Vane", meta: "Scout 4", marker: "V4" },
-];
-
-const navViews: NavView[] = [
-  { id: "overview", label: "Overview", icon: User },
-  { id: "combat", label: "Combat", icon: Crosshair },
-  { id: "inventory", label: "Inventory", icon: Package },
-  { id: "powers", label: "Powers", icon: Sparkles },
-  { id: "features", label: "Features", icon: Star },
-  { id: "importExport", label: "Import/Export", icon: FileJson },
-];
-
-const viewSummaries: Record<ViewId, string> = {
-  overview: "Core identity, ability scores, quick resources, and current status.",
-  combat: "HP, defenses, attacks, conditions, and table-facing combat actions.",
-  inventory: "Equipment, credits, carried gear, charges, and equipped items.",
-  powers: "Force and tech powers, points, save DCs, and concentration state.",
-  features: "Class features, species traits, feats, boons, and custom notes.",
-  importExport: "Raw SW5e imports, app-native exports, and source metadata.",
-};
-
-const overviewStats = [
-  ["STR", "+1"],
-  ["DEX", "+3"],
-  ["CON", "+2"],
-  ["INT", "+0"],
-  ["WIS", "+1"],
-  ["CHA", "+2"],
-];
-
-const viewReadouts: Record<ViewId, string[]> = {
-  overview: ["AC 15", "HP 24 / 24", "Speed 30", "Prof +2"],
-  combat: ["Temp HP 0", "Condition Clear", "Initiative +3", "Actions 5"],
-  inventory: ["Credits 450", "Equipped 4", "Consumables 3", "Cargo Light"],
-  powers: ["Force 5 / 5", "Tech 0 / 0", "Known 7", "Save DC 13"],
-  features: ["Class 6", "Species 2", "Feats 1", "Boons 1"],
-  importExport: ["Schema v1", "Revision 12", "Source Linked", "Export Ready"],
+const isSplitViewId = (viewId: ViewId): viewId is SplitViewId => {
+  return viewId !== "overview";
 };
 
 export function App() {
@@ -73,10 +37,11 @@ export function App() {
   const [status, setStatus] = useState("No campaign folder selected");
   const [activeCharacterId, setActiveCharacterId] = useState(characterTabs[0].id);
   const [activeViewId, setActiveViewId] = useState<ViewId>("overview");
+  const [activeOverviewSubTabId, setActiveOverviewSubTabId] =
+    useState<OverviewSubTabId>("stats");
 
-  const activeCharacter =
-    characterTabs.find((character) => character.id === activeCharacterId) ?? characterTabs[0];
-  const activeView = navViews.find((view) => view.id === activeViewId) ?? navViews[0];
+  const activeCharacter = getActiveCharacter(activeCharacterId);
+  const activeView = getActiveView(activeViewId);
 
   const handleSelectFolder = async (): Promise<void> => {
     if (!window.datapad) {
@@ -98,109 +63,251 @@ export function App() {
   return (
     <main className="app-shell" data-datapad-theme="kotor2">
       <section className="datapad-frame" aria-labelledby="app-title">
-        <header className="datapad-header">
-          <div>
-            <p className="eyebrow">Local tactical character console</p>
-            <h1 id="app-title">SW5e Character Datapad</h1>
+        <div className="datapad-screen">
+          <header className="datapad-topbar">
+            <div className="screen-title-pill">
+              <span id="app-title">{activeView.screenTitle}</span>
+            </div>
+
+            <nav className="view-icon-tabs" aria-label="Datapad views">
+              {navViews.map((view) => {
+                const Icon = view.icon;
+                const isActive = view.id === activeViewId;
+
+                return (
+                  <button
+                    aria-label={view.label}
+                    className="view-icon-tab"
+                    data-active={isActive}
+                    key={view.id}
+                    title={view.label}
+                    type="button"
+                    onClick={() => setActiveViewId(view.id)}
+                  >
+                    <Icon aria-hidden="true" size={28} strokeWidth={2.4} />
+                  </button>
+                );
+              })}
+            </nav>
+          </header>
+
+          <div className="subtab-strip" aria-label="Overview subtabs">
+            {subTabs.map((tab) => (
+              <button
+                className="subtab-button"
+                data-active={activeViewId === "overview" && tab.id === activeOverviewSubTabId}
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveOverviewSubTabId(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
-          <div className="datapad-toolbar" aria-label="Campaign actions">
-            <button className="toolbar-action" type="button" onClick={handleSelectFolder}>
+
+          <section className="screen-content" aria-label={`${activeView.label} panel`}>
+            {isSplitViewId(activeViewId) ? (
+              <SplitPanel activeViewId={activeViewId} />
+            ) : (
+              <OverviewPanel
+                activeCharacter={activeCharacter}
+                activeOverviewSubTabId={activeOverviewSubTabId}
+              />
+            )}
+          </section>
+
+          <footer className="datapad-footer">
+            <button className="footer-action" type="button" onClick={handleSelectFolder}>
               <FolderOpen aria-hidden="true" size={17} />
               <span>Campaign Folder</span>
             </button>
-            <span className="status-badge">{status}</span>
-          </div>
-        </header>
 
-        <nav className="character-tabs" aria-label="Open characters">
-          {characterTabs.map((character) => {
-            const isActive = character.id === activeCharacterId;
-
-            return (
-              <button
-                className="character-tab"
-                data-active={isActive}
-                key={character.id}
-                type="button"
-                onClick={() => setActiveCharacterId(character.id)}
-              >
-                <span className="tab-marker" aria-hidden="true">
-                  {character.marker}
-                </span>
-                <span>
-                  <strong>{character.name}</strong>
-                  <small>{character.meta}</small>
-                </span>
-              </button>
-            );
-          })}
-        </nav>
-
-        <div className="workspace-grid">
-          <aside className="left-rail" aria-label="Character views">
-            {navViews.map((view) => {
-              const Icon = view.icon;
-              const isActive = view.id === activeViewId;
-
-              return (
-                <button
-                  className="left-nav-button"
-                  data-active={isActive}
-                  key={view.id}
-                  type="button"
-                  onClick={() => setActiveViewId(view.id)}
-                >
-                  <Icon aria-hidden="true" size={20} />
-                  <span>{view.label}</span>
-                </button>
-              );
-            })}
-          </aside>
-
-          <section className="content-panel" aria-labelledby="active-view-title">
-            <div className="content-panel-header">
-              <div>
-                <p className="eyebrow">{activeCharacter.name}</p>
-                <h2 id="active-view-title">{activeView.label}</h2>
-              </div>
-              <span className="status-badge">{activeCharacter.meta}</span>
+            <div className="campaign-status">
+              <span>{status}</span>
+              {campaignFolder ? <strong>{campaignFolder}</strong> : null}
             </div>
 
-            <p className="panel-summary">{viewSummaries[activeViewId]}</p>
-
-            <div className="readout-grid" aria-label={`${activeView.label} readouts`}>
-              {viewReadouts[activeViewId].map((readout) => (
-                <div className="readout-block" key={readout}>
-                  <span>{readout}</span>
-                </div>
-              ))}
-            </div>
-
-            {activeViewId === "overview" ? (
-              <div className="stat-strip" aria-label="Ability modifiers">
-                {overviewStats.map(([label, value]) => (
-                  <div className="stat-block" key={label}>
-                    <span>{label}</span>
-                    <strong>{value}</strong>
-                  </div>
-                ))}
-              </div>
-            ) : (
-              <div className="workspace-placeholder">
-                <BookOpen aria-hidden="true" size={22} />
-                <span>{activeView.label} workspace surface</span>
-              </div>
-            )}
-
-            {campaignFolder ? (
-              <div className="folder-readout">
-                <span>Selected folder</span>
-                <strong>{campaignFolder}</strong>
-              </div>
-            ) : null}
-          </section>
+            <CharacterIdentity activeCharacter={activeCharacter} />
+          </footer>
         </div>
       </section>
     </main>
+  );
+}
+
+function OverviewPanel({
+  activeCharacter,
+  activeOverviewSubTabId,
+}: {
+  activeCharacter: CharacterTab;
+  activeOverviewSubTabId: OverviewSubTabId;
+}) {
+  if (activeOverviewSubTabId === "skills") {
+    return <OverviewSkillsPanel />;
+  }
+
+  if (activeOverviewSubTabId === "saves") {
+    return <OverviewSavesPanel />;
+  }
+
+  if (activeOverviewSubTabId === "details") {
+    return <OverviewDetailsPanel />;
+  }
+
+  return <OverviewStatsPanel activeCharacter={activeCharacter} />;
+}
+
+function OverviewStatsPanel({ activeCharacter }: { activeCharacter: CharacterTab }) {
+  return (
+    <div className="overview-grid">
+      <CharacterDossier activeCharacter={activeCharacter} />
+      <StatsTable />
+    </div>
+  );
+}
+
+function CharacterDossier({ activeCharacter }: { activeCharacter: CharacterTab }) {
+  return (
+    <section className="holo-dossier" aria-label="Character dossier">
+      <div className="dossier-stage">
+        <div className="dossier-portrait">{activeCharacter.portraitCode}</div>
+        <div className="dossier-scanline" />
+      </div>
+
+      <div className="dossier-readout">
+        <span>{activeCharacter.name}</span>
+        <strong>{activeCharacter.classLine}</strong>
+        <small>{activeCharacter.details}</small>
+      </div>
+    </section>
+  );
+}
+
+function StatsTable() {
+  return (
+    <section className="kotor-stat-table" aria-label="Character statistics">
+      <div className="stat-table-header">
+        {overviewStatColumns.map((column) => (
+          <span key={column}>{column}</span>
+        ))}
+      </div>
+      {overviewRows.map((row, index) => {
+        const previousRow = overviewRows[index - 1];
+        const groupStart = Boolean(previousRow && previousRow.group !== row.group);
+
+        return <StatTableRow groupStart={groupStart} key={row.label} row={row} />;
+      })}
+    </section>
+  );
+}
+
+function StatTableRow({
+  groupStart,
+  row,
+}: {
+  groupStart: boolean;
+  row: (typeof overviewRows)[number];
+}) {
+  return (
+    <div className="stat-table-row" data-group-start={groupStart}>
+      <span>{row.label}</span>
+      {row.value ? (
+        <strong className="stat-table-wide">{row.value}</strong>
+      ) : (
+        <>
+          <strong>{row.score}</strong>
+          <strong>{row.modifier}</strong>
+        </>
+      )}
+    </div>
+  );
+}
+
+function OverviewSkillsPanel() {
+  return (
+    <div className="overview-table-panel" aria-label="Skill overview">
+      <div className="overview-table-header overview-table-row--five">
+        {overviewSkillColumns.map((column) => (
+          <span key={column}>{column}</span>
+        ))}
+      </div>
+      {overviewSkillRows.map((skill) => (
+        <div className="overview-table-row overview-table-row--five" key={skill.name}>
+          <span>{skill.name}</span>
+          <strong>{skill.ability}</strong>
+          <strong>{skill.rank}</strong>
+          <strong>{skill.bonus}</strong>
+          <strong>{skill.total}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function OverviewSavesPanel() {
+  return (
+    <div className="overview-table-panel" aria-label="Saving throw overview">
+      <div className="overview-table-header overview-table-row--four">
+        {overviewSaveColumns.map((column) => (
+          <span key={column}>{column}</span>
+        ))}
+      </div>
+      {overviewSaveRows.map((save) => (
+        <div className="overview-table-row overview-table-row--four" key={save.name}>
+          <span>{save.name}</span>
+          <strong>{save.ability}</strong>
+          <strong>{save.bonus}</strong>
+          <strong>{save.proficient ? "Trained" : "Base"}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function OverviewDetailsPanel() {
+  return (
+    <div className="overview-detail-grid" aria-label="Character details">
+      {overviewDetailRows.map((detail) => (
+        <div className="overview-detail-row" key={detail.label}>
+          <span>{detail.label}</span>
+          <strong>{detail.value}</strong>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function SplitPanel({ activeViewId }: { activeViewId: SplitViewId }) {
+  const items = splitViewItems[activeViewId];
+
+  return (
+    <div className="split-panel-grid">
+      <section className="kotor-list-panel" aria-label="Placeholder item list">
+        {items.map((item, index) => (
+          <button className="kotor-list-row" data-active={index === 0} key={item} type="button">
+            <BookOpen aria-hidden="true" size={18} />
+            <span>{item}</span>
+          </button>
+        ))}
+      </section>
+
+      <section className="kotor-detail-panel" aria-label="Placeholder details">
+        <div className="detail-title">{items[0]}</div>
+        <p>{splitViewDetails[activeViewId]}</p>
+      </section>
+    </div>
+  );
+}
+
+function CharacterIdentity({ activeCharacter }: { activeCharacter: CharacterTab }) {
+  return (
+    <div className="identity-strip" aria-label="Active character">
+      <div>
+        <span>{activeCharacter.name}</span>
+        <strong>{activeCharacter.classLine}</strong>
+        <small>{activeCharacter.details}</small>
+      </div>
+      <div className="identity-portrait">{activeCharacter.portraitCode}</div>
+    </div>
   );
 }
