@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { BookOpen, FolderOpen } from "lucide-react";
+import type { CampaignFolderState } from "../shared/storage";
 import {
   characterTabs,
   navViews,
@@ -20,6 +21,15 @@ import {
   type ViewId,
 } from "./data/placeholder";
 
+const DESKTOP_BRIDGE_UNAVAILABLE_STATE: CampaignFolderState = {
+  status: "error",
+  folderPath: null,
+  paths: null,
+  settings: null,
+  characters: [],
+  message: "Desktop bridge is unavailable.",
+};
+
 const getActiveCharacter = (activeCharacterId: string): CharacterTab => {
   return characterTabs.find((character) => character.id === activeCharacterId) ?? characterTabs[0];
 };
@@ -33,8 +43,7 @@ const isSplitViewId = (viewId: ViewId): viewId is SplitViewId => {
 };
 
 export function App() {
-  const [campaignFolder, setCampaignFolder] = useState<string | null>(null);
-  const [status, setStatus] = useState("No campaign folder selected");
+  const [campaignState, setCampaignState] = useState<CampaignFolderState | null>(null);
   const [activeCharacterId, setActiveCharacterId] = useState(characterTabs[0].id);
   const [activeViewId, setActiveViewId] = useState<ViewId>("overview");
   const [activeOverviewSubTabId, setActiveOverviewSubTabId] =
@@ -42,22 +51,49 @@ export function App() {
 
   const activeCharacter = getActiveCharacter(activeCharacterId);
   const activeView = getActiveView(activeViewId);
+  const campaignStatus = campaignState?.message ?? "Loading campaign folder...";
+  const campaignFolder = campaignState?.folderPath;
+
+  useEffect(() => {
+    let isCurrent = true;
+
+    const loadCampaignState = async (): Promise<void> => {
+      if (!window.datapad) {
+        setCampaignState(DESKTOP_BRIDGE_UNAVAILABLE_STATE);
+        return;
+      }
+
+      try {
+        const loadedCampaignState = await window.datapad.getCampaignState();
+
+        if (isCurrent) {
+          setCampaignState(loadedCampaignState);
+        }
+      } catch {
+        if (isCurrent) {
+          setCampaignState({
+            ...DESKTOP_BRIDGE_UNAVAILABLE_STATE,
+            message: "Unable to load campaign folder state.",
+          });
+        }
+      }
+    };
+
+    void loadCampaignState();
+
+    return () => {
+      isCurrent = false;
+    };
+  }, []);
 
   const handleSelectFolder = async (): Promise<void> => {
     if (!window.datapad) {
-      setStatus("Desktop bridge is unavailable");
+      setCampaignState(DESKTOP_BRIDGE_UNAVAILABLE_STATE);
       return;
     }
 
     const selectedFolder = await window.datapad.selectCampaignFolder();
-
-    if (!selectedFolder) {
-      setStatus("Folder selection cancelled");
-      return;
-    }
-
-    setCampaignFolder(selectedFolder);
-    setStatus("Campaign folder ready");
+    setCampaignState(selectedFolder);
   };
 
   return (
@@ -123,7 +159,7 @@ export function App() {
             </button>
 
             <div className="campaign-status">
-              <span>{status}</span>
+              <span>{campaignStatus}</span>
               {campaignFolder ? <strong>{campaignFolder}</strong> : null}
             </div>
 

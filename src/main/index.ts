@@ -1,5 +1,22 @@
 import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import { join } from "node:path";
+import {
+  clearActiveCampaignFolder,
+  readAppSettings,
+  rememberActiveCampaignFolder,
+} from "./storage/app-settings";
+import {
+  getMissingCampaignFolderState,
+  getNotSelectedCampaignFolderState,
+  initializeCampaignFolder,
+  validateCampaignFolder,
+} from "./storage/campaign-folder";
+import { getCampaignFolderPaths } from "./storage/paths";
+import type {
+  CampaignFolderState,
+  CampaignFolderValidation,
+  CampaignStorageError,
+} from "./storage/types";
 
 const createMainWindow = (): void => {
   const mainWindow = new BrowserWindow({
@@ -12,7 +29,7 @@ const createMainWindow = (): void => {
     title: "SW5e Character Datapad",
     backgroundColor: "#071013",
     webPreferences: {
-      preload: join(__dirname, "../preload/index.js"),
+      preload: join(__dirname, "../preload/index.mjs"),
       contextIsolation: true,
       nodeIntegration: false,
       sandbox: false,
@@ -30,17 +47,92 @@ const createMainWindow = (): void => {
   }
 };
 
-ipcMain.handle("campaign:select-folder", async () => {
+const getUserDataPath = (): string => {
+  return app.getPath("userData");
+};
+
+const createReadyCampaignFolderState = (
+  validation: Extract<CampaignFolderValidation, { ok: true }>["value"],
+  message = "Campaign folder ready.",
+): CampaignFolderState => {
+  return {
+    status: "ready",
+    folderPath: validation.folderPath,
+    paths: validation.paths,
+    settings: validation.settings,
+    characters: [],
+    message,
+  };
+};
+
+const createFailedCampaignFolderState = (
+  folderPath: string | null,
+  error: CampaignStorageError,
+): CampaignFolderState => {
+  if (error.code === "missing-folder" && folderPath) {
+    return getMissingCampaignFolderState(folderPath);
+  }
+
+  return {
+    status: error.code === "invalid-folder" ? "invalid" : "error",
+    folderPath,
+    paths: folderPath ? getCampaignFolderPaths(folderPath) : null,
+    settings: null,
+    characters: [],
+    message: error.message,
+  };
+};
+
+ipcMain.handle("campaign:get-state", async (): Promise<CampaignFolderState> => {
+  const appSettings = await readAppSettings(getUserDataPath());
+
+  if (!appSettings.activeCampaignFolder) {
+    return getNotSelectedCampaignFolderState();
+  }
+
+  const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
+
+  if (validation.ok) {
+    return createReadyCampaignFolderState(validation.value);
+  }
+
+  return createFailedCampaignFolderState(appSettings.activeCampaignFolder, validation.error);
+});
+
+ipcMain.handle("campaign:select-folder", async (): Promise<CampaignFolderState> => {
   const result = await dialog.showOpenDialog({
     title: "Select Campaign Folder",
     properties: ["openDirectory", "createDirectory"],
   });
 
   if (result.canceled || result.filePaths.length === 0) {
-    return null;
+    return getNotSelectedCampaignFolderState();
   }
 
-  return result.filePaths[0];
+  const folderPath = result.filePaths[0];
+  const initializedFolder = await initializeCampaignFolder(folderPath);
+
+  if (!initializedFolder.ok) {
+    return createFailedCampaignFolderState(folderPath, initializedFolder.error);
+  }
+
+  const rememberedFolder = await rememberActiveCampaignFolder(getUserDataPath(), folderPath);
+
+  if (!rememberedFolder.ok) {
+    return createFailedCampaignFolderState(folderPath, rememberedFolder.error);
+  }
+
+  return createReadyCampaignFolderState(initializedFolder.value);
+});
+
+ipcMain.handle("campaign:clear-folder", async (): Promise<CampaignFolderState> => {
+  const clearedFolder = await clearActiveCampaignFolder(getUserDataPath());
+
+  if (!clearedFolder.ok) {
+    return createFailedCampaignFolderState(null, clearedFolder.error);
+  }
+
+  return getNotSelectedCampaignFolderState();
 });
 
 app.whenReady().then(() => {

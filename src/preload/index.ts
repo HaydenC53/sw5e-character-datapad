@@ -1,10 +1,17 @@
 import { contextBridge, ipcRenderer } from "electron";
+import type { CampaignFolderState } from "../shared/storage";
 
 const api = {
-  selectCampaignFolder: async (): Promise<string | null> => {
-    const selectedFolder = await ipcRenderer.invoke("campaign:select-folder");
+  getCampaignState: async (): Promise<CampaignFolderState> => {
+    return ipcRenderer.invoke("campaign:get-state") as Promise<CampaignFolderState>;
+  },
 
-    return typeof selectedFolder === "string" ? selectedFolder : null;
+  selectCampaignFolder: async (): Promise<CampaignFolderState> => {
+    return ipcRenderer.invoke("campaign:select-folder") as Promise<CampaignFolderState>;
+  },
+
+  clearCampaignFolder: async (): Promise<CampaignFolderState> => {
+    return ipcRenderer.invoke("campaign:clear-folder") as Promise<CampaignFolderState>;
   },
 };
 

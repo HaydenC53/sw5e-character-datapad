@@ -1,9 +1,17 @@
 /// <reference types="vite/client" />
 
-interface DatapadApi {
-  selectCampaignFolder: () => Promise<string | null>;
+import type { CampaignFolderState } from "../shared/storage";
+
+declare global {
+  interface DatapadApi {
+    getCampaignState: () => Promise<CampaignFolderState>;
+    selectCampaignFolder: () => Promise<CampaignFolderState>;
+    clearCampaignFolder: () => Promise<CampaignFolderState>;
+  }
+
+  interface Window {
+    datapad?: DatapadApi;
+  }
 }
 
-interface Window {
-  datapad?: DatapadApi;
-}
+export {};
