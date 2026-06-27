@@ -1,0 +1,129 @@
+{
+    "name": "Sav",
+    "id": "9565c140-297a-40a5-9849-a1383e67c15d",
+    "userId": "72e8d546-6954-428b-964f-2fec979f9689",
+    "builderVersion": "0.7.6",
+    "image": "",
+    "user": "",
+    "experiencePoints": 900,
+    "species": {
+        "name": "Sith Pureblood",
+        "abilityScoreImprovementSelectedOption": 0,
+        "abilityScoreImprovement": {
+            "Strength": 1
+        }
+    },
+    "classes": [
+        {
+            "name": "Consular",
+            "levels": 3,
+            "hitPoints": [
+                4,
+                4
+            ],
+            "abilityScoreImprovements": [],
+            "forcePowers": [
+                "Shock",
+                "Give Life",
+                "Force Shunt",
+                "Force Push/Pull",
+                "Lightning Charge",
+                "Burst",
+                "Affect Mind",
+                "Battle Insight",
+                "Spare the Dying",
+                "Turbulence",
+                "Sound Trick",
+                "Wall Run",
+                "Saber Throw"
+            ]
+        }
+    ],
+    "baseAbilityScores": {
+        "Strength": 8,
+        "Dexterity": 10,
+        "Constitution": 13,
+        "Intelligence": 14,
+        "Wisdom": 15,
+        "Charisma": 12
+    },
+    "background": {
+        "name": "Ex-Cultist",
+        "feat": {
+            "name": "Loremaster",
+            "type": "Feat"
+        },
+        "feature": ""
+    },
+    "characteristics": {
+        "alignment": "Lawful Balanced",
+        "Personality Traits": "",
+        "Ideal": "",
+        "Bond": "",
+        "Flaw": "",
+        "Gender": "",
+        "Place of Birth": "",
+        "Age": "",
+        "Height": "",
+        "Weight": "",
+        "Hair": "",
+        "Eyes": "",
+        "Skin": "",
+        "Appearance": "",
+        "Backstory": ""
+    },
+    "credits": 0,
+    "equipment": [
+        {
+            "name": "Lightsaber",
+            "quantity": 1,
+            "category": "Equipment",
+            "equipped": true
+        },
+        {
+            "name": "Sith Warrior's Robe",
+            "quantity": 1,
+            "category": "EnhancedItem",
+            "attuned": true
+        }
+    ],
+    "currentStats": {
+        "hitPointsLost": 0,
+        "temporaryHitPoints": 0,
+        "techPointsUsed": 0,
+        "forcePointsUsed": 0,
+        "superiorityDiceUsed": 0,
+        "hitDiceUsed": {},
+        "deathSaves": {
+            "successes": 0,
+            "failures": 0
+        },
+        "hasInspiration": false,
+        "featuresTimesUsed": {},
+        "conditions": [],
+        "exhaustion": 0,
+        "highLevelCasting": {
+            "level6": false,
+            "level7": false,
+            "level8": false,
+            "level9": false
+        }
+    },
+    "tweaks": {},
+    "customProficiencies": [],
+    "customLanguages": [],
+    "customFeatures": [],
+    "customFeats": [],
+    "customTechPowers": [],
+    "customForcePowers": [],
+    "customEquipment": [],
+    "settings": {
+        "isEnforcingForcePrerequisites": true,
+        "isFixedHitPoints": true,
+        "abilityScoreMethod": "Standard Array"
+    },
+    "notes": "",
+    "createdAt": 1781824769616,
+    "changedAt": 1781825230074,
+    "localId": "temp-7ihcebaqk"
+}
