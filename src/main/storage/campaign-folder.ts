@@ -1,4 +1,5 @@
 import { mkdir, readFile, stat, writeFile } from "node:fs/promises";
+import { logger } from "../logger";
 import { getCampaignFolderPaths } from "./paths";
 import type {
   CampaignFolderSettings,
@@ -84,7 +85,9 @@ export const initializeCampaignFolder = async (
         settings,
       },
     };
-  } catch {
+  } catch (error) {
+    logger.error("Unable to initialize campaign folder.", { folderPath, error });
+
     return {
       ok: false,
       error: {
@@ -119,7 +122,7 @@ export const validateCampaignFolder = async (
       ok: false,
       error: {
         code: "invalid-folder",
-        message: "The selected folder is missing required campaign directories.",
+        message: "The selected folder is missing required campaign files.",
       },
     };
   }
@@ -166,6 +169,8 @@ const readCampaignFolderSettings = async (
       };
     }
 
+    logger.warn("Campaign settings file has an invalid shape.", { settingsPath });
+
     return {
       ok: false,
       error: {
@@ -184,6 +189,8 @@ const readCampaignFolderSettings = async (
       };
     }
 
+    logger.warn("Unable to read campaign settings.", { settingsPath, error });
+
     return {
       ok: false,
       error: {
@@ -199,7 +206,11 @@ const isDirectory = async (path: string): Promise<boolean> => {
     const pathStats = await stat(path);
 
     return pathStats.isDirectory();
-  } catch {
+  } catch (error) {
+    if (!isNodeError(error) || error.code !== "ENOENT") {
+      logger.warn("Unable to inspect campaign path.", { path, error });
+    }
+
     return false;
   }
 };

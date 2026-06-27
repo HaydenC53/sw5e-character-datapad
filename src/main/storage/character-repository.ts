@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { logger } from "../logger";
 import {
   createCharacterFilename,
   createTrashedCharacterFilename,
@@ -40,7 +41,12 @@ export const listStoredCharacters = async (
         .filter((entry): entry is StoredCharacterIndexEntry => entry !== null)
         .sort((left, right) => left.name.localeCompare(right.name)),
     };
-  } catch {
+  } catch (error) {
+    logger.warn("Unable to list stored characters.", {
+      charactersPath: campaignPaths.characters,
+      error,
+    });
+
     return {
       ok: false,
       error: {
@@ -70,6 +76,12 @@ export const loadStoredCharacter = async (
   const character = await readStoredCharacterFile(join(campaignPaths.characters, filename));
 
   if (!character) {
+    logger.warn("Stored character file could not be loaded.", {
+      charactersPath: campaignPaths.characters,
+      idOrFilename,
+      filename,
+    });
+
     return {
       ok: false,
       error: {
@@ -102,7 +114,13 @@ export const saveStoredCharacter = async (
       ok: true,
       value: character,
     };
-  } catch {
+  } catch (error) {
+    logger.error("Unable to save stored character.", {
+      characterId: character.id,
+      filename,
+      error,
+    });
+
     return {
       ok: false,
       error: {
@@ -145,7 +163,13 @@ export const trashStoredCharacter = async (
         trashedFilename,
       },
     };
-  } catch {
+  } catch (error) {
+    logger.error("Unable to move stored character to trash.", {
+      filename: safeFilename,
+      trashedFilename,
+      error,
+    });
+
     return {
       ok: false,
       error: {
@@ -181,7 +205,9 @@ const readStoredCharacterFile = async (filePath: string): Promise<StoredCharacte
     const parsedCharacter: unknown = JSON.parse(content);
 
     return isStoredCharacterFile(parsedCharacter) ? parsedCharacter : null;
-  } catch {
+  } catch (error) {
+    logger.warn("Unable to read stored character file.", { filePath, error });
+
     return null;
   }
 };
@@ -211,13 +237,18 @@ const isStoredCharacterFile = (value: unknown): value is StoredCharacterFile => 
 
   const candidate = value as Partial<StoredCharacterFile>;
 
-  return (
+  const isStoredCharacter =
     candidate.schemaVersion === 1 &&
     typeof candidate.id === "string" &&
     typeof candidate.name === "string" &&
     typeof candidate.classLine === "string" &&
     typeof candidate.details === "string" &&
     typeof candidate.updatedAt === "string" &&
-    "data" in candidate
-  );
+    "data" in candidate;
+
+  if (!isStoredCharacter) {
+    logger.warn("Stored character file has an invalid shape.");
+  }
+
+  return isStoredCharacter;
 };

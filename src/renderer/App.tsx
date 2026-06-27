@@ -57,6 +57,9 @@ export function App() {
     campaignState?.status === "ready"
       ? getSavedCharacterSummary(campaignState.characters.length)
       : null;
+  const campaignSecondaryStatus = [campaignFolder, savedCharacterSummary]
+    .filter((value): value is string => Boolean(value))
+    .join(" | ");
 
   useEffect(() => {
     let isCurrent = true;
@@ -164,8 +167,7 @@ export function App() {
 
             <div className="campaign-status">
               <span>{campaignStatus}</span>
-              {campaignFolder ? <strong>{campaignFolder}</strong> : null}
-              {savedCharacterSummary ? <small>{savedCharacterSummary}</small> : null}
+              {campaignSecondaryStatus ? <strong>{campaignSecondaryStatus}</strong> : null}
             </div>
 
             <CharacterIdentity activeCharacter={activeCharacter} />

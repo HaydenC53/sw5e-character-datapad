@@ -1,5 +1,6 @@
 import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import { join } from "node:path";
+import { logger } from "./logger";
 import {
   clearActiveCampaignFolder,
   readAppSettings,
@@ -72,6 +73,8 @@ const createFailedCampaignFolderState = (
   folderPath: string | null,
   error: CampaignStorageError,
 ): CampaignFolderState => {
+  logger.warn("Campaign folder operation failed.", { folderPath, error });
+
   if (error.code === "missing-folder" && folderPath) {
     return getMissingCampaignFolderState(folderPath);
   }
@@ -169,6 +172,8 @@ ipcMain.handle("campaign:clear-folder", async (): Promise<CampaignFolderState> =
 });
 
 app.whenReady().then(() => {
+  logger.info("SW5e Character Datapad main process started.");
+
   createMainWindow();
 
   app.on("activate", () => {

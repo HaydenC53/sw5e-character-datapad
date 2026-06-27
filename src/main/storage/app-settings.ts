@@ -1,5 +1,6 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
+import { logger } from "../logger";
 import { getAppSettingsPath } from "./paths";
 import type { AppSettings, StorageResult } from "./types";
 
@@ -20,7 +21,15 @@ export const readAppSettings = async (userDataPath: string): Promise<AppSettings
     if (isAppSettings(parsedSettings)) {
       return parsedSettings;
     }
-  } catch {
+    logger.warn("App settings file has an invalid shape.", { settingsPath });
+  } catch (error) {
+    if (!isNodeError(error) || error.code !== "ENOENT") {
+      logger.warn("Unable to read app settings. Falling back to defaults.", {
+        settingsPath,
+        error,
+      });
+    }
+
     return getDefaultAppSettings();
   }
 
@@ -41,7 +50,9 @@ export const writeAppSettings = async (
       ok: true,
       value: settings,
     };
-  } catch {
+  } catch (error) {
+    logger.error("Unable to write app settings.", { settingsPath, error });
+
     return {
       ok: false,
       error: {
@@ -80,4 +91,8 @@ const isAppSettings = (value: unknown): value is AppSettings => {
     (typeof candidate.activeCampaignFolder === "string" ||
       candidate.activeCampaignFolder === null)
   );
+};
+
+const isNodeError = (error: unknown): error is NodeJS.ErrnoException => {
+  return error instanceof Error && "code" in error;
 };

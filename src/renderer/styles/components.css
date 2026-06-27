@@ -416,9 +416,10 @@
 
 .campaign-status {
   display: grid;
+  grid-template-rows: repeat(2, minmax(0, auto));
   align-content: center;
   justify-items: center;
-  gap: var(--space-1);
+  gap: 2px;
   height: 100%;
   min-height: 0;
   padding: var(--space-1) var(--space-4);
@@ -428,20 +429,22 @@
   overflow: hidden;
 }
 
+.campaign-status span,
 .campaign-status strong {
   max-width: 100%;
-  color: var(--text-muted);
+  min-width: 0;
   overflow: hidden;
+  line-height: 1.15;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.campaign-status small {
-  max-width: 100%;
+.campaign-status span {
+  color: var(--text-primary);
+}
+
+.campaign-status strong {
   color: var(--text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 
 .identity-strip {
