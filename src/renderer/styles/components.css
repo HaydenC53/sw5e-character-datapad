@@ -436,6 +436,14 @@
   white-space: nowrap;
 }
 
+.campaign-status small {
+  max-width: 100%;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .identity-strip {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(52px, 22%, 70px);

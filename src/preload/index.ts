@@ -1,5 +1,5 @@
 import { contextBridge, ipcRenderer } from "electron";
-import type { CampaignFolderState } from "../shared/storage";
+import type { CampaignFolderState, StoredCharacterIndexEntry } from "../shared/storage";
 
 const api = {
   getCampaignState: async (): Promise<CampaignFolderState> => {
@@ -12,6 +12,10 @@ const api = {
 
   clearCampaignFolder: async (): Promise<CampaignFolderState> => {
     return ipcRenderer.invoke("campaign:clear-folder") as Promise<CampaignFolderState>;
+  },
+
+  listStoredCharacters: async (): Promise<StoredCharacterIndexEntry[]> => {
+    return ipcRenderer.invoke("campaign:list-characters") as Promise<StoredCharacterIndexEntry[]>;
   },
 };
 

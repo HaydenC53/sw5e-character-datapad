@@ -11,11 +11,13 @@ import {
   initializeCampaignFolder,
   validateCampaignFolder,
 } from "./storage/campaign-folder";
+import { listStoredCharacters } from "./storage/character-repository";
 import { getCampaignFolderPaths } from "./storage/paths";
 import type {
   CampaignFolderState,
   CampaignFolderValidation,
   CampaignStorageError,
+  StoredCharacterIndexEntry,
 } from "./storage/types";
 
 const createMainWindow = (): void => {
@@ -54,13 +56,14 @@ const getUserDataPath = (): string => {
 const createReadyCampaignFolderState = (
   validation: Extract<CampaignFolderValidation, { ok: true }>["value"],
   message = "Campaign folder ready.",
+  characters: StoredCharacterIndexEntry[] = [],
 ): CampaignFolderState => {
   return {
     status: "ready",
     folderPath: validation.folderPath,
     paths: validation.paths,
     settings: validation.settings,
-    characters: [],
+    characters,
     message,
   };
 };
@@ -93,10 +96,34 @@ ipcMain.handle("campaign:get-state", async (): Promise<CampaignFolderState> => {
   const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
 
   if (validation.ok) {
-    return createReadyCampaignFolderState(validation.value);
+    const characters = await listStoredCharacters(validation.value.paths);
+
+    return createReadyCampaignFolderState(
+      validation.value,
+      "Campaign folder ready.",
+      characters.ok ? characters.value : [],
+    );
   }
 
   return createFailedCampaignFolderState(appSettings.activeCampaignFolder, validation.error);
+});
+
+ipcMain.handle("campaign:list-characters", async (): Promise<StoredCharacterIndexEntry[]> => {
+  const appSettings = await readAppSettings(getUserDataPath());
+
+  if (!appSettings.activeCampaignFolder) {
+    return [];
+  }
+
+  const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
+
+  if (!validation.ok) {
+    return [];
+  }
+
+  const characters = await listStoredCharacters(validation.value.paths);
+
+  return characters.ok ? characters.value : [];
 });
 
 ipcMain.handle("campaign:select-folder", async (): Promise<CampaignFolderState> => {
@@ -122,7 +149,13 @@ ipcMain.handle("campaign:select-folder", async (): Promise<CampaignFolderState> 
     return createFailedCampaignFolderState(folderPath, rememberedFolder.error);
   }
 
-  return createReadyCampaignFolderState(initializedFolder.value);
+  const characters = await listStoredCharacters(initializedFolder.value.paths);
+
+  return createReadyCampaignFolderState(
+    initializedFolder.value,
+    "Campaign folder ready.",
+    characters.ok ? characters.value : [],
+  );
 });
 
 ipcMain.handle("campaign:clear-folder", async (): Promise<CampaignFolderState> => {

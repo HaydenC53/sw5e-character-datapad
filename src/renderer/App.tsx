@@ -53,6 +53,10 @@ export function App() {
   const activeView = getActiveView(activeViewId);
   const campaignStatus = campaignState?.message ?? "Loading campaign folder...";
   const campaignFolder = campaignState?.folderPath;
+  const savedCharacterSummary =
+    campaignState?.status === "ready"
+      ? getSavedCharacterSummary(campaignState.characters.length)
+      : null;
 
   useEffect(() => {
     let isCurrent = true;
@@ -161,6 +165,7 @@ export function App() {
             <div className="campaign-status">
               <span>{campaignStatus}</span>
               {campaignFolder ? <strong>{campaignFolder}</strong> : null}
+              {savedCharacterSummary ? <small>{savedCharacterSummary}</small> : null}
             </div>
 
             <CharacterIdentity activeCharacter={activeCharacter} />
@@ -169,6 +174,18 @@ export function App() {
       </section>
     </main>
   );
+}
+
+function getSavedCharacterSummary(savedCharacterCount: number): string {
+  if (savedCharacterCount === 0) {
+    return "No saved characters yet";
+  }
+
+  if (savedCharacterCount === 1) {
+    return "1 saved character";
+  }
+
+  return `${savedCharacterCount} saved characters`;
 }
 
 function OverviewPanel({
