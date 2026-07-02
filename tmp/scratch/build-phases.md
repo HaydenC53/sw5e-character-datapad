@@ -11,6 +11,7 @@ This document reorganizes the discovery notes from `tmp/scratch/creation-needs.m
 - Theme: dark only.
 - Primary workflow: import character JSON from the SW5e online character tool, manage characters locally during/after play, and export app-native `.sw5echar.json` files.
 - Storage model: user-selected campaign folder with human-readable JSON files.
+- Content model: SW5e master/reference data is fetched from the SW5e API at build time and baked into the app as generated JSON.
 - UX posture: manual-first, rules-assisted, override-friendly.
 
 ## Phase 1: Electron Shell And UI Foundation
@@ -82,9 +83,49 @@ Includes:
   - version 1 restore is manual/emergency only
 - File repository/service layer so storage details do not leak through UI components.
 
-## Phase 3: Character Model, Import, Save, Export
+## Phase 3: Build-Time SW5e Content Catalog
 
-Goal: import raw SW5e online JSON, normalize it into the app's own character shape, and save/export that app-native shape.
+Goal: fetch the SW5e API master/reference data before builds and bake a generated content catalog into the app.
+
+Includes:
+
+- Build-time content sync script that calls SW5e API endpoints such as:
+  - `species`
+  - `background`
+  - `class`
+  - `archetype`
+  - `feature`
+  - `feat`
+  - `equipment`
+  - `power`
+  - `enhancedItem`
+  - `maneuvers`
+  - `conditions`
+  - `weaponProperty`
+  - `armorProperty`
+  - `fightingStyle`
+  - `fightingMastery`
+  - `lightsaberForm`
+- Generated JSON catalog checked into or bundled with the app after size/shape review.
+- Content metadata:
+  - generated timestamp
+  - source endpoint list
+  - per-entity counts
+  - source API base URL
+- Local content lookup helpers by type/name/id or slug where available.
+- No runtime internet dependency at table time.
+- No campaign-folder pollution with global rules/content data.
+
+Notes:
+
+- The build-time catalog should be treated as read-only app content.
+- Character files should store character-owned choices/state and references, not duplicate entire master definitions unless needed for resilience.
+- The app should still work with its baked catalog offline.
+- Avoid forcing network calls during every local development build if it slows iteration; an explicit sync script plus release-build hook may be the best first workflow.
+
+## Phase 4: Character Model, Import, Save, Export
+
+Goal: import raw SW5e online JSON, normalize it into the app's own character shape using the baked content catalog where useful, and save/export that app-native shape.
 
 Includes:
 
@@ -98,6 +139,8 @@ Includes:
 - Raw import filename can follow:
   - `Sav.9565c140.2026_06_26_1208.sw5e-source.json`
 - Normalize imported fields into the app model.
+- Resolve imported equipment, powers, feats, features, conditions, classes, species, and backgrounds against the baked content catalog where possible.
+- Preserve readable imported names when a catalog definition cannot be resolved.
 - Retain enough source metadata to compare/re-import later.
 - Save active character explicitly.
 - Export per-character app-native `.sw5echar.json`.
@@ -106,9 +149,10 @@ Includes:
 Notes:
 
 - First iteration app-native exports should contain the normalized app character shape only.
+- Character import should store stable catalog references plus readable fallback names.
 - Do not create extra sample characters unless needed for tests or development.
 
-## Phase 4: Workspace And Character Management
+## Phase 5: Workspace And Character Management
 
 Goal: make imported/saved characters usable in the main tabbed workspace.
 
@@ -143,9 +187,9 @@ Includes:
   - confirmation offers `Export`, `Delete`, and `Cancel`
   - delete moves character to trash
 
-## Phase 5: Core Character Views
+## Phase 6: Core Character Views
 
-Goal: render and edit the first useful set of character views from normalized imported data.
+Goal: render and edit the first useful set of character views from normalized imported data, enriched where useful by the baked SW5e content catalog.
 
 Left-nav views for milestone one:
 
@@ -181,16 +225,19 @@ Inventory:
 
 - Show imported equipment and credits.
 - Allow editable quantities/uses where appropriate.
+- Resolve imported equipment against baked equipment/enhanced-item definitions when possible.
 - Equipment definitions are read-only at first.
 
 Powers:
 
 - Show Force/Tech powers from import.
+- Resolve imported powers against baked power definitions when possible.
 - Allow runtime/resource tracking where relevant.
 
 Features:
 
 - Show imported/custom features and feats.
+- Resolve imported features/feats against baked feature/feat definitions when possible.
 
 Import/Export:
 
@@ -199,7 +246,7 @@ Import/Export:
 - Export active character.
 - Re-import matching source character with user-friendly change summary.
 
-## Phase 6: Re-Import And Comparison
+## Phase 7: Re-Import And Comparison
 
 Goal: support the GM workflow of ingesting updated player exports after a session.
 
@@ -215,7 +262,7 @@ Includes:
 - If importing an older/different revision, ask each time with details.
 - Do not preserve historical import snapshots beyond the latest archived raw source JSON.
 
-## Phase 7: Polish, Logging, And Hardening
+## Phase 8: Polish, Logging, And Hardening
 
 Goal: improve reliability and finish the first version experience.
 
@@ -240,4 +287,4 @@ Includes:
 - User-level management using SW5e `userId`.
 - Multiple export formats.
 - Trash restore UI.
-- More complete content packs.
+- Content catalog refresh/release workflow improvements.
