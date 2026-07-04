@@ -1,6 +1,15 @@
 import { app, BrowserWindow, dialog, ipcMain } from "electron";
 import { join } from "node:path";
+import type {
+  CharacterExportDialogResult,
+  CharacterImportDialogResult,
+} from "../shared/import-export";
+import {
+  createSuggestedCharacterExportFilename,
+  exportCharacterToFile,
+} from "./export/export-character";
 import { logger } from "./logger";
+import { importCharacterFromFile } from "./import/import-character";
 import {
   clearActiveCampaignFolder,
   readAppSettings,
@@ -12,7 +21,10 @@ import {
   initializeCampaignFolder,
   validateCampaignFolder,
 } from "./storage/campaign-folder";
-import { listStoredCharacters } from "./storage/character-repository";
+import {
+  listStoredCharacters,
+  loadStoredCharacter,
+} from "./storage/character-repository";
 import { getCampaignFolderPaths } from "./storage/paths";
 import type {
   CampaignFolderState,
@@ -89,7 +101,7 @@ const createFailedCampaignFolderState = (
   };
 };
 
-ipcMain.handle("campaign:get-state", async (): Promise<CampaignFolderState> => {
+const getCurrentCampaignFolderState = async (): Promise<CampaignFolderState> => {
   const appSettings = await readAppSettings(getUserDataPath());
 
   if (!appSettings.activeCampaignFolder) {
@@ -109,6 +121,10 @@ ipcMain.handle("campaign:get-state", async (): Promise<CampaignFolderState> => {
   }
 
   return createFailedCampaignFolderState(appSettings.activeCampaignFolder, validation.error);
+};
+
+ipcMain.handle("campaign:get-state", async (): Promise<CampaignFolderState> => {
+  return getCurrentCampaignFolderState();
 });
 
 ipcMain.handle("campaign:list-characters", async (): Promise<StoredCharacterIndexEntry[]> => {
@@ -136,7 +152,7 @@ ipcMain.handle("campaign:select-folder", async (): Promise<CampaignFolderState> 
   });
 
   if (result.canceled || result.filePaths.length === 0) {
-    return getNotSelectedCampaignFolderState();
+    return getCurrentCampaignFolderState();
   }
 
   const folderPath = result.filePaths[0];
@@ -170,6 +186,140 @@ ipcMain.handle("campaign:clear-folder", async (): Promise<CampaignFolderState> =
 
   return getNotSelectedCampaignFolderState();
 });
+
+ipcMain.handle(
+  "character:import-file",
+  async (event): Promise<CharacterImportDialogResult> => {
+    const appSettings = await readAppSettings(getUserDataPath());
+
+    if (!appSettings.activeCampaignFolder) {
+      return {
+        ok: false,
+        error: {
+          code: "not-selected",
+          message: "Select a campaign folder before importing characters.",
+        },
+      };
+    }
+
+    const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
+
+    if (!validation.ok) {
+      return {
+        ok: false,
+        error: validation.error,
+      };
+    }
+
+    const browserWindow = BrowserWindow.fromWebContents(event.sender);
+    const dialogOptions: Electron.OpenDialogOptions = {
+      title: "Import Character",
+      properties: ["openFile"],
+      filters: [
+        {
+          name: "Character JSON",
+          extensions: ["json"],
+        },
+      ],
+    };
+    const result = browserWindow
+      ? await dialog.showOpenDialog(browserWindow, dialogOptions)
+      : await dialog.showOpenDialog(dialogOptions);
+
+    if (result.canceled || result.filePaths.length === 0) {
+      return {
+        ok: false,
+        error: {
+          code: "canceled",
+          message: "Character import was canceled.",
+        },
+      };
+    }
+
+    const importResult = await importCharacterFromFile(
+      validation.value.paths,
+      result.filePaths[0],
+    );
+
+    if (!importResult.ok) {
+      logger.warn("Character import failed.", { error: importResult.error });
+    }
+
+    return importResult;
+  },
+);
+
+ipcMain.handle(
+  "character:export-file",
+  async (
+    event,
+    idOrFilename: string,
+  ): Promise<CharacterExportDialogResult> => {
+    const appSettings = await readAppSettings(getUserDataPath());
+
+    if (!appSettings.activeCampaignFolder) {
+      return {
+        ok: false,
+        error: {
+          code: "not-selected",
+          message: "Select a campaign folder before exporting characters.",
+        },
+      };
+    }
+
+    const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
+
+    if (!validation.ok) {
+      return {
+        ok: false,
+        error: validation.error,
+      };
+    }
+
+    const characterResult = await loadStoredCharacter(validation.value.paths, idOrFilename);
+
+    if (!characterResult.ok) {
+      return characterResult;
+    }
+
+    const browserWindow = BrowserWindow.fromWebContents(event.sender);
+    const dialogOptions: Electron.SaveDialogOptions = {
+      title: "Export Character",
+      defaultPath: createSuggestedCharacterExportFilename(characterResult.value),
+      filters: [
+        {
+          name: "SW5e Character Datapad",
+          extensions: ["sw5echar.json"],
+        },
+      ],
+    };
+    const result = browserWindow
+      ? await dialog.showSaveDialog(browserWindow, dialogOptions)
+      : await dialog.showSaveDialog(dialogOptions);
+
+    if (result.canceled || !result.filePath) {
+      return {
+        ok: false,
+        error: {
+          code: "canceled",
+          message: "Character export was canceled.",
+        },
+      };
+    }
+
+    const exportResult = await exportCharacterToFile(
+      validation.value.paths,
+      idOrFilename,
+      result.filePath,
+    );
+
+    if (!exportResult.ok) {
+      logger.warn("Character export failed.", { error: exportResult.error });
+    }
+
+    return exportResult;
+  },
+);
 
 app.whenReady().then(() => {
   logger.info("SW5e Character Datapad main process started.");

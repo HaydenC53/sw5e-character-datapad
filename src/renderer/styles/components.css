@@ -62,7 +62,7 @@
 .view-icon-tab:hover,
 .footer-action:hover,
 .subtab-button:hover,
-.kotor-list-row:hover {
+.kotor-list-row:hover:not(:disabled) {
   border-color: rgba(79, 244, 210, 0.72);
   color: var(--text-status);
 }
@@ -370,6 +370,12 @@
   color: var(--text-strong);
 }
 
+.kotor-list-row:disabled {
+  color: rgba(113, 213, 197, 0.48);
+  cursor: default;
+  opacity: 0.66;
+}
+
 .kotor-list-row span {
   overflow: hidden;
   text-overflow: ellipsis;
@@ -398,6 +404,56 @@
   padding: var(--space-3);
   color: var(--text-primary);
   font-weight: 800;
+}
+
+.transfer-console-grid {
+  grid-template-columns: minmax(280px, 0.64fr) minmax(420px, 1.36fr);
+}
+
+.transfer-action-panel {
+  gap: var(--space-2);
+}
+
+.transfer-status-panel {
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.transfer-status-readout {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: var(--space-2);
+  min-height: 0;
+  padding: var(--space-4);
+  border: var(--border-panel-muted);
+  background: rgba(0, 0, 0, 0.26);
+  text-align: center;
+}
+
+.transfer-status-readout span,
+.transfer-status-readout strong {
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.transfer-status-readout span {
+  color: var(--text-primary);
+  font-weight: 900;
+}
+
+.transfer-status-readout strong {
+  color: var(--text-muted);
+  font-weight: 800;
+}
+
+.transfer-status-readout[data-tone="success"] span {
+  color: var(--text-strong);
+}
+
+.transfer-status-readout[data-tone="error"] span {
+  color: #ffb9a6;
 }
 
 .footer-action {

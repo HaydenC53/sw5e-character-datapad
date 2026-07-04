@@ -1,5 +1,6 @@
 import { mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
 import { basename, join } from "node:path";
+import { AppCharacterFileSchema } from "../../shared/character";
 import { logger } from "../logger";
 import {
   createCharacterFilename,
@@ -101,7 +102,10 @@ export const saveStoredCharacter = async (
   campaignPaths: CampaignFolderPaths,
   character: StoredCharacterFile,
 ): Promise<StoredCharacterResult> => {
-  const filename = createCharacterFilename(character.name, character.id);
+  const filename = createCharacterFilename(
+    character.character.name,
+    character.character.id,
+  );
   const filePath = join(campaignPaths.characters, filename);
   const temporaryFilePath = `${filePath}${TEMPORARY_FILE_EXTENSION}`;
 
@@ -116,7 +120,7 @@ export const saveStoredCharacter = async (
     };
   } catch (error) {
     logger.error("Unable to save stored character.", {
-      characterId: character.id,
+      characterId: character.character.id,
       filename,
       error,
     });
@@ -217,12 +221,12 @@ const createCharacterIndexEntry = (
   filename: string,
 ): StoredCharacterIndexEntry => {
   return {
-    id: character.id,
-    name: character.name,
-    classLine: character.classLine,
-    details: character.details,
+    id: character.character.id,
+    name: character.character.name,
+    classLine: character.character.summary.classLine,
+    details: character.character.summary.details,
     filename,
-    updatedAt: character.updatedAt,
+    updatedAt: character.character.updatedAt,
   };
 };
 
@@ -231,24 +235,13 @@ const isStoredCharacterFilename = (filename: string): boolean => {
 };
 
 const isStoredCharacterFile = (value: unknown): value is StoredCharacterFile => {
-  if (!value || typeof value !== "object") {
-    return false;
+  const result = AppCharacterFileSchema.safeParse(value);
+
+  if (!result.success) {
+    logger.warn("Stored character file has an invalid shape.", {
+      issues: result.error.issues,
+    });
   }
 
-  const candidate = value as Partial<StoredCharacterFile>;
-
-  const isStoredCharacter =
-    candidate.schemaVersion === 1 &&
-    typeof candidate.id === "string" &&
-    typeof candidate.name === "string" &&
-    typeof candidate.classLine === "string" &&
-    typeof candidate.details === "string" &&
-    typeof candidate.updatedAt === "string" &&
-    "data" in candidate;
-
-  if (!isStoredCharacter) {
-    logger.warn("Stored character file has an invalid shape.");
-  }
-
-  return isStoredCharacter;
+  return result.success;
 };

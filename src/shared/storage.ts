@@ -1,3 +1,5 @@
+import type { AppCharacterFile } from "./character";
+
 export type CampaignFolderStatus = "not-selected" | "ready" | "missing" | "invalid" | "error";
 
 export type CampaignFolderPaths = {
@@ -29,15 +31,7 @@ export type StoredCharacterIndexEntry = {
   updatedAt: string;
 };
 
-export type StoredCharacterFile = {
-  schemaVersion: 1;
-  id: string;
-  name: string;
-  classLine: string;
-  details: string;
-  updatedAt: string;
-  data: unknown;
-};
+export type StoredCharacterFile = AppCharacterFile;
 
 export type CampaignFolderState = {
   status: CampaignFolderStatus;

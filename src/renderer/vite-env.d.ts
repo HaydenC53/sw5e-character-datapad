@@ -1,5 +1,9 @@
 /// <reference types="vite/client" />
 
+import type {
+  CharacterExportDialogResult,
+  CharacterImportDialogResult,
+} from "../shared/import-export";
 import type { CampaignFolderState, StoredCharacterIndexEntry } from "../shared/storage";
 
 declare global {
@@ -8,6 +12,8 @@ declare global {
     selectCampaignFolder: () => Promise<CampaignFolderState>;
     clearCampaignFolder: () => Promise<CampaignFolderState>;
     listStoredCharacters: () => Promise<StoredCharacterIndexEntry[]>;
+    importCharacterFile: () => Promise<CharacterImportDialogResult>;
+    exportCharacterFile: (idOrFilename: string) => Promise<CharacterExportDialogResult>;
   }
 
   interface Window {

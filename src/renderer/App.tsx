@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { BookOpen, FolderOpen } from "lucide-react";
+import { BookOpen, FileJson, FolderOpen, Save } from "lucide-react";
 import type { CampaignFolderState } from "../shared/storage";
 import {
   characterTabs,
@@ -48,6 +48,15 @@ export function App() {
   const [activeViewId, setActiveViewId] = useState<ViewId>("overview");
   const [activeOverviewSubTabId, setActiveOverviewSubTabId] =
     useState<OverviewSubTabId>("stats");
+  const [isImportingCharacter, setIsImportingCharacter] = useState(false);
+  const [isExportingCharacter, setIsExportingCharacter] = useState(false);
+  const [importStatus, setImportStatus] = useState<{
+    tone: "idle" | "success" | "error";
+    message: string;
+  }>({
+    tone: "idle",
+    message: "Import channel standing by.",
+  });
 
   const activeCharacter = getActiveCharacter(activeCharacterId);
   const activeView = getActiveView(activeViewId);
@@ -103,6 +112,109 @@ export function App() {
     setCampaignState(selectedFolder);
   };
 
+  const handleImportCharacter = async (): Promise<void> => {
+    if (!window.datapad) {
+      setCampaignState(DESKTOP_BRIDGE_UNAVAILABLE_STATE);
+      setImportStatus({
+        tone: "error",
+        message: "Desktop bridge is unavailable.",
+      });
+      return;
+    }
+
+    setIsImportingCharacter(true);
+    setImportStatus({
+      tone: "idle",
+      message: "Import in progress.",
+    });
+
+    try {
+      const importResult = await window.datapad.importCharacterFile();
+
+      if (!importResult.ok) {
+        setImportStatus({
+          tone: importResult.error.code === "canceled" ? "idle" : "error",
+          message: importResult.error.message,
+        });
+        return;
+      }
+
+      const characters = await window.datapad.listStoredCharacters();
+
+      setCampaignState((currentCampaignState) =>
+        currentCampaignState?.status === "ready"
+          ? {
+              ...currentCampaignState,
+              characters,
+              message: "Campaign folder ready.",
+            }
+          : currentCampaignState,
+      );
+      setImportStatus({
+        tone: "success",
+        message: `${importResult.value.character.name} - ${importResult.value.character.classLine}`,
+      });
+    } catch {
+      setImportStatus({
+        tone: "error",
+        message: "Character import failed.",
+      });
+    } finally {
+      setIsImportingCharacter(false);
+    }
+  };
+
+  const handleExportCharacter = async (): Promise<void> => {
+    if (!window.datapad) {
+      setCampaignState(DESKTOP_BRIDGE_UNAVAILABLE_STATE);
+      setImportStatus({
+        tone: "error",
+        message: "Desktop bridge is unavailable.",
+      });
+      return;
+    }
+
+    const characterToExport = campaignState?.characters[0];
+
+    if (!characterToExport) {
+      setImportStatus({
+        tone: "error",
+        message: "No saved character is available to export.",
+      });
+      return;
+    }
+
+    setIsExportingCharacter(true);
+    setImportStatus({
+      tone: "idle",
+      message: "Export in progress.",
+    });
+
+    try {
+      const exportResult = await window.datapad.exportCharacterFile(characterToExport.id);
+
+      if (!exportResult.ok) {
+        setImportStatus({
+          tone: exportResult.error.code === "canceled" ? "idle" : "error",
+          message: exportResult.error.message,
+        });
+        return;
+      }
+
+      setImportStatus({
+        tone: "success",
+        message: `${exportResult.value.character.name} exported to ${exportResult.value.filename}`,
+      });
+    } catch {
+      setImportStatus({
+        tone: "error",
+        message: "Character export failed.",
+      });
+    } finally {
+      setIsExportingCharacter(false);
+    }
+  };
+
   return (
     <main className="app-shell" data-datapad-theme="kotor2">
       <section className="datapad-frame" aria-labelledby="app-title">
@@ -150,7 +262,15 @@ export function App() {
 
           <section className="screen-content" aria-label={`${activeView.label} panel`}>
             {isSplitViewId(activeViewId) ? (
-              <SplitPanel activeViewId={activeViewId} />
+              <SplitPanel
+                activeViewId={activeViewId}
+                campaignState={campaignState}
+                importStatus={importStatus}
+                isImportingCharacter={isImportingCharacter}
+                isExportingCharacter={isExportingCharacter}
+                onImportCharacter={handleImportCharacter}
+                onExportCharacter={handleExportCharacter}
+              />
             ) : (
               <OverviewPanel
                 activeCharacter={activeCharacter}
@@ -332,7 +452,39 @@ function OverviewDetailsPanel() {
   );
 }
 
-function SplitPanel({ activeViewId }: { activeViewId: SplitViewId }) {
+function SplitPanel({
+  activeViewId,
+  campaignState,
+  importStatus,
+  isImportingCharacter,
+  isExportingCharacter,
+  onImportCharacter,
+  onExportCharacter,
+}: {
+  activeViewId: SplitViewId;
+  campaignState: CampaignFolderState | null;
+  importStatus: {
+    tone: "idle" | "success" | "error";
+    message: string;
+  };
+  isImportingCharacter: boolean;
+  isExportingCharacter: boolean;
+  onImportCharacter: () => Promise<void>;
+  onExportCharacter: () => Promise<void>;
+}) {
+  if (activeViewId === "importExport") {
+    return (
+      <ImportExportPanel
+        campaignState={campaignState}
+        importStatus={importStatus}
+        isImportingCharacter={isImportingCharacter}
+        isExportingCharacter={isExportingCharacter}
+        onImportCharacter={onImportCharacter}
+        onExportCharacter={onExportCharacter}
+      />
+    );
+  }
+
   const items = splitViewItems[activeViewId];
 
   return (
@@ -349,6 +501,80 @@ function SplitPanel({ activeViewId }: { activeViewId: SplitViewId }) {
       <section className="kotor-detail-panel" aria-label="Placeholder details">
         <div className="detail-title">{items[0]}</div>
         <p>{splitViewDetails[activeViewId]}</p>
+      </section>
+    </div>
+  );
+}
+
+function ImportExportPanel({
+  campaignState,
+  importStatus,
+  isImportingCharacter,
+  isExportingCharacter,
+  onImportCharacter,
+  onExportCharacter,
+}: {
+  campaignState: CampaignFolderState | null;
+  importStatus: {
+    tone: "idle" | "success" | "error";
+    message: string;
+  };
+  isImportingCharacter: boolean;
+  isExportingCharacter: boolean;
+  onImportCharacter: () => Promise<void>;
+  onExportCharacter: () => Promise<void>;
+}) {
+  const canImport =
+    Boolean(window.datapad) &&
+    campaignState?.status === "ready" &&
+    !isImportingCharacter &&
+    !isExportingCharacter;
+  const canExport =
+    Boolean(window.datapad) &&
+    campaignState?.status === "ready" &&
+    campaignState.characters.length > 0 &&
+    !isImportingCharacter &&
+    !isExportingCharacter;
+
+  return (
+    <div className="split-panel-grid transfer-console-grid">
+      <section className="kotor-list-panel transfer-action-panel" aria-label="Import actions">
+        <button
+          className="kotor-list-row"
+          data-active="true"
+          disabled={!canImport}
+          type="button"
+          onClick={() => {
+            void onImportCharacter();
+          }}
+        >
+          <FileJson aria-hidden="true" size={18} />
+          <span>{isImportingCharacter ? "Importing" : "Import SW5e JSON"}</span>
+        </button>
+
+        <button
+          className="kotor-list-row"
+          disabled={!canExport}
+          type="button"
+          onClick={() => {
+            void onExportCharacter();
+          }}
+        >
+          <Save aria-hidden="true" size={18} />
+          <span>{isExportingCharacter ? "Exporting" : "Export .sw5echar.json"}</span>
+        </button>
+      </section>
+
+      <section className="kotor-detail-panel transfer-status-panel" aria-label="Import status">
+        <div className="detail-title">Transfer Console</div>
+        <div className="transfer-status-readout" data-tone={importStatus.tone}>
+          <span>{importStatus.message}</span>
+          {campaignState?.status === "ready" ? (
+            <strong>{getSavedCharacterSummary(campaignState.characters.length)}</strong>
+          ) : (
+            <strong>{campaignState?.message ?? "Campaign folder loading."}</strong>
+          )}
+        </div>
       </section>
     </div>
   );
