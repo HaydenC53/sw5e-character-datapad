@@ -81,7 +81,7 @@ export const navViews: NavView[] = [
   { id: "inventory", label: "Inventory", screenTitle: "Inventory", icon: Package },
   { id: "powers", label: "Powers", screenTitle: "Powers", icon: Sparkles },
   { id: "features", label: "Features", screenTitle: "Features", icon: Star },
-  { id: "importExport", label: "Import", screenTitle: "Import / Export", icon: FileJson },
+  { id: "importExport", label: "Save/Load", screenTitle: "Save/Load", icon: FileJson },
 ];
 
 export const overviewRows: StatRow[] = [
@@ -138,7 +138,7 @@ export const splitViewItems: Record<SplitViewId, string[]> = {
   inventory: ["Enhanced Vibroblade", "Combat Suit", "Medpac", "Datapad", "Credit Chit"],
   powers: ["Saber Ward", "Force Disarm", "Mind Trick", "Battle Precognition", "Burst"],
   features: ["Fighting Style", "Sentinel Calling", "Target-Practice Survivor", "Forcecasting"],
-  importExport: ["Import SW5e JSON", "Export .sw5echar.json", "Source Archive", "Revision Log"],
+  importExport: ["Load SW5e JSON", "Save .sw5echar.json", "Saved Characters", "Source Archive"],
 };
 
 export const splitViewDetails: Record<SplitViewId, string> = {
@@ -151,7 +151,7 @@ export const splitViewDetails: Record<SplitViewId, string> = {
   features:
     "Trait register compiled. Class features, species traits, feats, boons, and custom exceptions are flagged by source.",
   importExport:
-    "Transfer console online. Source payloads, app-native archives, revision metadata, and export channels are listed.",
+    "Save/load console online. Saved characters, source payloads, app-native files, and archive data are ready.",
 };
 
 export const subTabs: Array<{ id: OverviewSubTabId; label: string }> = [

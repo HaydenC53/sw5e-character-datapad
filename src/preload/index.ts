@@ -3,7 +3,13 @@ import type {
   CharacterExportDialogResult,
   CharacterImportDialogResult,
 } from "../shared/import-export";
-import type { CampaignFolderState, StoredCharacterIndexEntry } from "../shared/storage";
+import type {
+  CampaignFolderState,
+  StoredCharacterIndexEntry,
+  StoredCharacterLoadResult,
+  TrashedCharacterResult,
+} from "../shared/storage";
+import type { WorkspaceState, WorkspaceStateResult } from "../shared/workspace";
 
 const api = {
   getCampaignState: async (): Promise<CampaignFolderState> => {
@@ -33,6 +39,35 @@ const api = {
       "character:export-file",
       idOrFilename,
     ) as Promise<CharacterExportDialogResult>;
+  },
+
+  loadStoredCharacter: async (
+    idOrFilename: string,
+  ): Promise<StoredCharacterLoadResult> => {
+    return ipcRenderer.invoke(
+      "character:load-stored",
+      idOrFilename,
+    ) as Promise<StoredCharacterLoadResult>;
+  },
+
+  trashStoredCharacter: async (filename: string): Promise<TrashedCharacterResult> => {
+    return ipcRenderer.invoke(
+      "character:trash-stored",
+      filename,
+    ) as Promise<TrashedCharacterResult>;
+  },
+
+  getWorkspaceState: async (): Promise<WorkspaceStateResult> => {
+    return ipcRenderer.invoke("workspace:get-state") as Promise<WorkspaceStateResult>;
+  },
+
+  saveWorkspaceState: async (
+    workspaceState: WorkspaceState,
+  ): Promise<WorkspaceStateResult> => {
+    return ipcRenderer.invoke(
+      "workspace:save-state",
+      workspaceState,
+    ) as Promise<WorkspaceStateResult>;
   },
 };
 

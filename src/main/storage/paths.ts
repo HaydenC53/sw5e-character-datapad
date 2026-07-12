@@ -5,6 +5,8 @@ export const APP_SETTINGS_FILENAME = "app-settings.json";
 
 export const CAMPAIGN_SETTINGS_FILENAME = "settings.json";
 
+export const CAMPAIGN_WORKSPACE_FILENAME = "workspace.json";
+
 export const CAMPAIGN_DIRECTORIES = {
   characters: "characters",
   imports: "imports",
@@ -22,5 +24,6 @@ export const getCampaignFolderPaths = (folderPath: string): CampaignFolderPaths 
     imports: join(folderPath, CAMPAIGN_DIRECTORIES.imports),
     trash: join(folderPath, CAMPAIGN_DIRECTORIES.trash),
     settings: join(folderPath, CAMPAIGN_SETTINGS_FILENAME),
+    workspace: join(folderPath, CAMPAIGN_WORKSPACE_FILENAME),
   };
 };

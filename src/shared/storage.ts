@@ -8,6 +8,7 @@ export type CampaignFolderPaths = {
   imports: string;
   trash: string;
   settings: string;
+  workspace: string;
 };
 
 export type CampaignFolderSettings = {
@@ -33,6 +34,11 @@ export type StoredCharacterIndexEntry = {
 
 export type StoredCharacterFile = AppCharacterFile;
 
+export type TrashedCharacterFile = {
+  filename: string;
+  trashedFilename: string;
+};
+
 export type CampaignFolderState = {
   status: CampaignFolderStatus;
   folderPath: string | null;
@@ -52,3 +58,17 @@ export type CampaignStorageError = {
     | "write-failed";
   message: string;
 };
+
+export type CampaignStorageResult<T> =
+  | {
+      ok: true;
+      value: T;
+    }
+  | {
+      ok: false;
+      error: CampaignStorageError;
+    };
+
+export type StoredCharacterLoadResult = CampaignStorageResult<StoredCharacterFile>;
+
+export type TrashedCharacterResult = CampaignStorageResult<TrashedCharacterFile>;

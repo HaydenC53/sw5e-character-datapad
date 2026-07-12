@@ -4,6 +4,11 @@ import type {
   CharacterExportDialogResult,
   CharacterImportDialogResult,
 } from "../shared/import-export";
+import type {
+  StoredCharacterLoadResult,
+  TrashedCharacterResult,
+} from "../shared/storage";
+import type { WorkspaceState, WorkspaceStateResult } from "../shared/workspace";
 import {
   createSuggestedCharacterExportFilename,
   exportCharacterToFile,
@@ -24,8 +29,13 @@ import {
 import {
   listStoredCharacters,
   loadStoredCharacter,
+  trashStoredCharacter,
 } from "./storage/character-repository";
 import { getCampaignFolderPaths } from "./storage/paths";
+import {
+  readWorkspaceState,
+  saveWorkspaceState,
+} from "./storage/workspace-state";
 import type {
   CampaignFolderState,
   CampaignFolderValidation,
@@ -318,6 +328,115 @@ ipcMain.handle(
     }
 
     return exportResult;
+  },
+);
+
+ipcMain.handle(
+  "character:load-stored",
+  async (_event, idOrFilename: string): Promise<StoredCharacterLoadResult> => {
+    const appSettings = await readAppSettings(getUserDataPath());
+
+    if (!appSettings.activeCampaignFolder) {
+      return {
+        ok: false,
+        error: {
+          code: "not-selected",
+          message: "Select a campaign folder before loading characters.",
+        },
+      };
+    }
+
+    const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
+
+    if (!validation.ok) {
+      return {
+        ok: false,
+        error: validation.error,
+      };
+    }
+
+    return loadStoredCharacter(validation.value.paths, idOrFilename);
+  },
+);
+
+ipcMain.handle(
+  "character:trash-stored",
+  async (_event, filename: string): Promise<TrashedCharacterResult> => {
+    const appSettings = await readAppSettings(getUserDataPath());
+
+    if (!appSettings.activeCampaignFolder) {
+      return {
+        ok: false,
+        error: {
+          code: "not-selected",
+          message: "Select a campaign folder before deleting characters.",
+        },
+      };
+    }
+
+    const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
+
+    if (!validation.ok) {
+      return {
+        ok: false,
+        error: validation.error,
+      };
+    }
+
+    return trashStoredCharacter(validation.value.paths, filename);
+  },
+);
+
+ipcMain.handle("workspace:get-state", async (): Promise<WorkspaceStateResult> => {
+  const appSettings = await readAppSettings(getUserDataPath());
+
+  if (!appSettings.activeCampaignFolder) {
+    return {
+      ok: false,
+      error: {
+        code: "not-selected",
+        message: "Select a campaign folder before loading workspace state.",
+      },
+    };
+  }
+
+  const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
+
+  if (!validation.ok) {
+    return {
+      ok: false,
+      error: validation.error,
+    };
+  }
+
+  return readWorkspaceState(validation.value.paths);
+});
+
+ipcMain.handle(
+  "workspace:save-state",
+  async (_event, workspaceState: WorkspaceState): Promise<WorkspaceStateResult> => {
+    const appSettings = await readAppSettings(getUserDataPath());
+
+    if (!appSettings.activeCampaignFolder) {
+      return {
+        ok: false,
+        error: {
+          code: "not-selected",
+          message: "Select a campaign folder before saving workspace state.",
+        },
+      };
+    }
+
+    const validation = await validateCampaignFolder(appSettings.activeCampaignFolder);
+
+    if (!validation.ok) {
+      return {
+        ok: false,
+        error: validation.error,
+      };
+    }
+
+    return saveWorkspaceState(validation.value.paths, workspaceState);
   },
 );
 

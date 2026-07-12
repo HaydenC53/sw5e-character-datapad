@@ -7,6 +7,7 @@ import type {
   StoredCharacterFile,
   StoredCharacterIndexEntry,
 } from "../../shared/storage";
+import type { WorkspaceState } from "../../shared/workspace";
 
 export type {
   AppSettings,
@@ -44,3 +45,5 @@ export type TrashedCharacterResult = StorageResult<{
 }>;
 
 export type CampaignStateResult = StorageResult<CampaignFolderState>;
+
+export type WorkspaceStateResult = StorageResult<WorkspaceState>;
